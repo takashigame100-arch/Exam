@@ -20,4 +20,7 @@
 
 	<%-- 科目一覧画面へのリンク --%>
 	<li class="nav-item mb-3"><a href="SubjectList.action">科目管理</a></li>
+	
+	<%-- クラス管理画面へのリンク --%>
+	<li class="nav-item mb-3"><a href="ClassList.action">クラス管理</a></li>
 </ul>
