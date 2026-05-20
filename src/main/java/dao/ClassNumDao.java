@@ -59,7 +59,7 @@ public class ClassNumDao extends Dao {
 
                 // class number set
                 // class numberを設定
-                classNum.setClassNum(rSet.getString("class_num"));
+                classNum.setClassNum(rSet.getString("class_num").trim());
 
                 // school object set
                 // schoolオブジェクトを設定

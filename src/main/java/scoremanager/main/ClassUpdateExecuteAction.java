@@ -8,53 +8,67 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import tool.Action;
 
-public class ClassUpdateExecuteAction extends Action{
+public class ClassUpdateExecuteAction extends Action {
 
 	@Override
 	public void execute(HttpServletRequest req, HttpServletResponse res) throws Exception {
-		
-		// フォーム入力取得
-		String cd = req.getParameter("cd");
-		String classnumStr = req.getParameter("classnum"); // 変数名の重複を避けるため classnumStr に変更
-		
+
 		// セッション取得
-		HttpSession httpSession = req.getSession();
-		
+		HttpSession session = req.getSession();
+
 		// ログインユーザー取得
-		Teacher teacher = (Teacher) httpSession.getAttribute("user");
-		
+		Teacher teacher = (Teacher) session.getAttribute("user");
+
 		// ログインチェック
 		if (teacher == null) {
 			req.getRequestDispatcher("login.jsp").forward(req, res);
 			return;
 		}
-		
+
 		// DAO作成
 		ClassNumDao dao = new ClassNumDao();
-		
-		// クラス存在チェック
-		ClassNum classnum = dao.get(cd, teacher.getSchool());
-		
-		if (classnum == null) {
-			
-			// エラー用データ作成
-			ClassNum inputCulassNum = new ClassNum();
-			// 元のコードの不整合を修正し、取得した cd をセット
-			inputCulassNum.setClassNum(cd); 
-			
-			// 画面へ返す
-			// JSPの value="${classnum}" に合わせてオブジェクトではなく文字列をセットするように修正
-			req.setAttribute("classnum", cd);
-			req.setAttribute("error", "クラスが存在していません");
-			
+
+		// フォーム入力取得
+		String cd = req.getParameter("cd");
+
+		// 元のクラス番号取得
+		String oldCd = req.getParameter("oldCd");
+
+		// 入力値保持
+		req.setAttribute("cd", cd);
+		req.setAttribute("classnum", oldCd);
+
+		// 桁数チェック
+		if (cd == null || cd.length() != 3) {
+
+			req.setAttribute("lengthError", "クラス番号は3文字で入力してください。");
+
 			req.getRequestDispatcher("class_update.jsp").forward(req, res);
+
 			return;
 		}
-		
+
+		// 重複チェック
+		if (!cd.equals(oldCd)) {
+
+			ClassNum duplicate = dao.get(cd, teacher.getSchool());
+
+			if (duplicate != null) {
+
+				req.setAttribute("duplicateError", "クラス番号が重複しています");
+
+				req.getRequestDispatcher("class_update.jsp").forward(req, res);
+
+				return;
+			}
+		}
+
+		// 元データ取得
+		ClassNum classnum = dao.get(oldCd, teacher.getSchool());
+
 		// 更新処理
-		// ClassNumDao の save(ClassNum, String) メソッドを正しく呼び出す
-		dao.save(classnum, classnumStr);
-		
+		dao.save(classnum, cd);
+
 		// 完了画面へ遷移
 		req.getRequestDispatcher("class_update_done.jsp").forward(req, res);
 	}
