@@ -7,16 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import bean.School;
-import bean.Score;
 import bean.Student;
+import bean.Test;
 
 //テストテーブルのDAO
 public class TestDao extends Dao {
 	
 	// 学生番号・科目・学校・回数で1件取得
-	public Score get(String studentNo, String subjectCd, String schoolCd, int no) throws Exception {
+	public Test get(String studentNo, String subjectCd, String schoolCd, int no) throws Exception {
 
-		Score score = null;
+		Test test = null;
 		Connection connection = getConnection();
 		PreparedStatement statement = null;
 
@@ -33,13 +33,13 @@ public class TestDao extends Dao {
 			ResultSet resultSet = statement.executeQuery();
 
 			if (resultSet.next()) {
-				score = new Score();
-				score.setStudentNo(resultSet.getString("student_no"));
-				score.setSubjectCd(resultSet.getString("subject_cd"));
-				score.setSchoolCd(resultSet.getString("school_cd"));
-				score.setNo(resultSet.getInt("no"));
-				score.setPoint(resultSet.getInt("point"));
-				score.setClassNum(resultSet.getString("class_num"));
+				test = new Test();
+				test.setStudentNo(resultSet.getString("student_no"));
+				test.setSubjectCd(resultSet.getString("subject_cd"));
+				test.setSchoolCd(resultSet.getString("school_cd"));
+				test.setNo(resultSet.getInt("no"));
+				test.setPoint(resultSet.getInt("point"));
+				test.setClassNum(resultSet.getString("class_num"));
 			}
 
 		} finally {
@@ -47,15 +47,15 @@ public class TestDao extends Dao {
 			if (connection != null) connection.close();
 		}
 
-		return score;
+		return test;
 	}
 	
 		// 成績登録画面用に学生一覧と得点を取得する
 		// 得点がない学生もLEFT JOINで含める
-	public List<Score> getRegistList(School school, String subjectCd,
+	public List<Test> getRegistList(School school, String subjectCd,
 			String classNum, int entYear, int no) throws Exception {
 
-		List<Score> list = new ArrayList<>();
+		List<Test> list = new ArrayList<>();
 		Connection connection = getConnection();
 		PreparedStatement statement = null;
 
@@ -94,19 +94,19 @@ public class TestDao extends Dao {
 			ResultSet resultSet = statement.executeQuery();
 
 			while (resultSet.next()) {
-				Score score = new Score();
-				score.setStudentNo(resultSet.getString("student_no"));
-				score.setSubjectCd(subjectCd);
-				score.setSchoolCd(school.getCd());
-				score.setNo(no);
-				score.setClassNum(resultSet.getString("class_num"));
+				Test test = new Test();
+				test.setStudentNo(resultSet.getString("student_no"));
+				test.setSubjectCd(subjectCd);
+				test.setSchoolCd(school.getCd());
+				test.setNo(no);
+				test.setClassNum(resultSet.getString("class_num"));
 
 				// 得点がない場合は-1をセット
 				Object pointObj = resultSet.getObject("point");
 				if (pointObj != null) {
-					score.setPoint(resultSet.getInt("point"));
+					test.setPoint(resultSet.getInt("point"));
 				} else {
-					score.setPoint(-1);
+					test.setPoint(-1);
 				}
 				
 				// 学生情報をセット
@@ -116,9 +116,9 @@ public class TestDao extends Dao {
 				student.setEntYear(resultSet.getInt("ent_year"));
 				student.setClassNum(resultSet.getString("class_num"));
 				student.setSchool(school);
-				score.setStudent(student);
+				test.setStudent(student);
 
-				list.add(score);
+				list.add(test);
 			}
 
 		} finally {
@@ -130,7 +130,7 @@ public class TestDao extends Dao {
 	}
 	
 	// 得点を保存する　既存データがあれば更新、なければ新規登録
-	public boolean save(Score score) throws Exception {
+	public boolean save(Test test) throws Exception {
 
 		Connection connection = getConnection();
 		PreparedStatement statement = null;
@@ -138,8 +138,8 @@ public class TestDao extends Dao {
 
 		try {
 			// 既存データを確認
-			Score existing = get(score.getStudentNo(), score.getSubjectCd(),
-					score.getSchoolCd(), score.getNo());
+			Test existing = get(test.getStudentNo(), test.getSubjectCd(),
+					test.getSchoolCd(), test.getNo());
 
 			if (existing == null) {
 				// 新規登録
@@ -147,22 +147,22 @@ public class TestDao extends Dao {
 					"insert into test (student_no, subject_cd, school_cd, no, point, class_num) "
 					+ "values (?,?,?,?,?,?)"
 				);
-				statement.setString(1, score.getStudentNo());
-				statement.setString(2, score.getSubjectCd());
-				statement.setString(3, score.getSchoolCd());
-				statement.setInt(4, score.getNo());
-				statement.setInt(5, score.getPoint());
-				statement.setString(6, score.getClassNum());
+				statement.setString(1, test.getStudentNo());
+				statement.setString(2, test.getSubjectCd());
+				statement.setString(3, test.getSchoolCd());
+				statement.setInt(4, test.getNo());
+				statement.setInt(5, test.getPoint());
+				statement.setString(6, test.getClassNum());
 			} else {
 				// 更新
 				statement = connection.prepareStatement(
 					"update test set point=? where student_no=? and subject_cd=? and school_cd=? and no=?"
 				);
-				statement.setInt(1, score.getPoint());
-				statement.setString(2, score.getStudentNo());
-				statement.setString(3, score.getSubjectCd());
-				statement.setString(4, score.getSchoolCd());
-				statement.setInt(5, score.getNo());
+				statement.setInt(1, test.getPoint());
+				statement.setString(2, test.getStudentNo());
+				statement.setString(3, test.getSubjectCd());
+				statement.setString(4, test.getSchoolCd());
+				statement.setInt(5, test.getNo());
 			}
 
 			count = statement.executeUpdate();

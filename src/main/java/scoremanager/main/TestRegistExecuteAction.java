@@ -6,9 +6,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import bean.Score;
 import bean.Subject;
 import bean.Teacher;
+import bean.Test;
 import dao.ClassNumDao;
 import dao.SubjectDao;
 import dao.TestDao;
@@ -34,7 +34,7 @@ public class TestRegistExecuteAction extends Action {
 		TestDao testDao = new TestDao();
 		SubjectDao subjectDao = new SubjectDao();
 		ClassNumDao classNumDao = new ClassNumDao();
-		List<Score> savedList = new ArrayList<>();
+		List<Test> savedList = new ArrayList<>();
 
 		// リクエストパラメーターの取得 2
 		subjectCd = req.getParameter("subject_cd");
@@ -86,18 +86,18 @@ public class TestRegistExecuteAction extends Action {
 			}
 
 			// 学生リストを再取得してユーザーが入力した値を上書きする
-			List<Score> scoreList = testDao.getRegistList(teacher.getSchool(), subjectCd, classNum, entYear, no);
-			if (scoreList != null) {
-				for (Score score : scoreList) {
-					String inputVal = inputPoints.get(score.getStudentNo());
+			List<Test> testList = testDao.getRegistList(teacher.getSchool(), subjectCd, classNum, entYear, no);
+			if (testList != null) {
+				for (Test test : testList) {
+					String inputVal = inputPoints.get(test.getStudentNo());
 					if (inputVal != null && !inputVal.equals("")) {
 						try {
-							score.setPoint(Integer.parseInt(inputVal));
+							test.setPoint(Integer.parseInt(inputVal));
 						} catch (NumberFormatException e) {
-							score.setPoint(-999);
+							test.setPoint(-999);
 						}
 					} else {
-						score.setPoint(-1);
+						test.setPoint(-1);
 					}
 				}
 			}
@@ -110,12 +110,14 @@ public class TestRegistExecuteAction extends Action {
 			req.setAttribute("subject_list", subjectList);
 			req.setAttribute("class_num_set", classNumList);
 			req.setAttribute("ent_year_set", entYearSet);
-			req.setAttribute("score_list", scoreList);
+			req.setAttribute("test_list", testList);
 			req.setAttribute("sel_subject_cd", subjectCd);
 			req.setAttribute("sel_subject_name", subjectName);
 			req.setAttribute("sel_class_num", classNum);
 			req.setAttribute("sel_ent_year", entYear);
 			req.setAttribute("sel_no", no);
+			req.setAttribute("f3", subjectCd);
+			req.setAttribute("f4", no);
 			req.setAttribute("hasError", true);
 			req.setAttribute("inputPoints", inputPoints);
 
@@ -133,16 +135,16 @@ public class TestRegistExecuteAction extends Action {
 
 				int point = Integer.parseInt(pointStr);
 
-				Score score = new Score();
-				score.setStudentNo(studentNo);
-				score.setSubjectCd(subjectCd);
-				score.setSchoolCd(teacher.getSchool().getCd());
-				score.setNo(no);
-				score.setPoint(point);
-				score.setClassNum(classNum);
+				Test test = new Test();
+				test.setStudentNo(studentNo);
+				test.setSubjectCd(subjectCd);
+				test.setSchoolCd(teacher.getSchool().getCd());
+				test.setNo(no);
+				test.setPoint(point);
+				test.setClassNum(classNum);
 
-				testDao.save(score);
-				savedList.add(score);
+				testDao.save(test);
+				savedList.add(test);
 			}
 		}
 

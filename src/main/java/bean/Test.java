@@ -3,7 +3,7 @@ package bean;
 import java.io.Serializable;
 
 //得点情報を管理するクラス
-public class Score implements Serializable {
+public class Test implements Serializable {
 
 	// テストテーブルのカラム
     private String studentNo;

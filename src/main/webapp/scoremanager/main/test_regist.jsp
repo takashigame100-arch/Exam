@@ -63,19 +63,19 @@
 			</form>
 
 			<c:choose>
-				<c:when test="${score_list == null}">
+				<c:when test="${test_list == null}">
     				<c:if test="${missingSelection}">
         				<div class="mx-3" style="color:orange;">入学年度、クラス、科目、回数を選択してください。</div>
     			</c:if>
 				</c:when>
-				<c:when test="${score_list.size() > 0}">
+				<c:when test="${test_list.size() > 0}">
 					<div class="mx-3 mb-2">科目：${sel_subject_name}（${sel_no}回）</div>
 
 					<form action="TestRegistExecute.action" method="post">
-						<input type="hidden" name="subject_cd" value="${sel_subject_cd}">
+						<input type="hidden" name="subject_cd" value="${f3}">
 						<input type="hidden" name="class_num" value="${sel_class_num}">
 						<input type="hidden" name="ent_year" value="${sel_ent_year}">
-						<input type="hidden" name="no" value="${sel_no}">
+						<input type="hidden" name="no" value="${f4}">
 						<table class="table table-hover mx-3">
 							<colgroup>
 								<col style="width:130px">
@@ -91,20 +91,20 @@
 								<th>氏名</th>
 								<th>点数</th>
 							</tr>
-							<c:forEach var="score" items="${score_list}">
-								<input type="hidden" name="student_no" value="${score.studentNo}">
+							<c:forEach var="test" items="${test_list}">
+								<input type="hidden" name="student_no" value="${test.studentNo}">
 								<tr>
-									<td>${score.student.entYear}</td>
-									<td>${score.classNum}</td>
-									<td>${score.studentNo}</td>
-									<td>${score.student.name}</td>
+									<td>${test.student.entYear}</td>
+									<td>${test.classNum}</td>
+									<td>${test.studentNo}</td>
+									<td>${test.student.name}</td>
 									<td>
 										<input type="text" class="form-control form-control-sm"
 											style="width:120px"
-											name="point_${score.studentNo}"
-											value="<c:choose><c:when test='${inputPoints != null}'>${inputPoints[score.studentNo]}</c:when><c:when test='${score.point >= 0}'>${score.point}</c:when></c:choose>" />
+											name="point_${test.studentNo}"
+											value="<c:choose><c:when test='${inputPoints != null}'>${inputPoints[test.studentNo]}</c:when><c:when test='${test.point >= 0}'>${test.point}</c:when></c:choose>" />
 										<c:if test="${hasError}">
-											<c:set var="inputVal" value="${inputPoints[score.studentNo]}" />
+											<c:set var="inputVal" value="${inputPoints[test.studentNo]}" />
 											<c:if test="${not empty inputVal}">
 												<c:catch var="ex">
 													<c:if test="${inputVal + 0 > 100 || inputVal + 0 < 0}">

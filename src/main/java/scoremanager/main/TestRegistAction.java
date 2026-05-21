@@ -4,9 +4,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import bean.Score;
 import bean.Subject;
 import bean.Teacher;
+import bean.Test;
 import dao.ClassNumDao;
 import dao.SubjectDao;
 import dao.TestDao;
@@ -31,20 +31,21 @@ public class TestRegistAction extends Action {
 		String noStr = "";
 		int entYear = 0;
 		int no = 0;
-		List<Score> scoreList = null;
+		List<Test> testList = null;
 		String subjectName = "";
 		boolean missingSelection = false;
 		LocalDate todaysDate = LocalDate.now();
 		int year = todaysDate.getYear();
 		SubjectDao subjectDao = new SubjectDao();
 		ClassNumDao classNumDao = new ClassNumDao();
-		TestDao scoreDao = new TestDao();
+		TestDao testDao = new TestDao();
 
 		// リクエストパラメーターの取得 2
 		subjectCd = req.getParameter("subject_cd");
 		classNum = req.getParameter("class_num");
 		entYearStr = req.getParameter("ent_year");
 		noStr = req.getParameter("no");
+		
 
 		// DBからデータ取得 3
 		List<Subject> subjectList = subjectDao.filter(teacher.getSchool());
@@ -69,7 +70,7 @@ public class TestRegistAction extends Action {
 
 		// 科目と回数が両方選ばれたときだけ学生一覧を取得する
 		if (subjectCd != null && !subjectCd.equals("") && no != 0) {
-			scoreList = scoreDao.getRegistList(teacher.getSchool(), subjectCd, classNum, entYear, no);
+			testList = testDao.getRegistList(teacher.getSchool(), subjectCd, classNum, entYear, no);
 
 			// 画面に表示する科目名を取得
 			Subject subject = subjectDao.get(subjectCd, teacher.getSchool());
@@ -79,7 +80,7 @@ public class TestRegistAction extends Action {
 		}
 		
 		// 検索ボタンが押されたのに結果がない場合は選択不足
-		if (searched && scoreList == null) {
+		if (searched && testList == null) {
 			missingSelection = true;
 		}
 
@@ -87,12 +88,14 @@ public class TestRegistAction extends Action {
 		req.setAttribute("subject_list", subjectList);
 		req.setAttribute("class_num_set", classNumList);
 		req.setAttribute("ent_year_set", entYearSet);
-		req.setAttribute("score_list", scoreList);
+		req.setAttribute("test_list", testList);
 		req.setAttribute("sel_subject_cd", subjectCd);
 		req.setAttribute("sel_subject_name", subjectName);
 		req.setAttribute("sel_class_num", classNum);
 		req.setAttribute("sel_ent_year", entYear);
 		req.setAttribute("sel_no", no);
+		req.setAttribute("f3", subjectCd);
+		req.setAttribute("f4", no);
 		req.setAttribute("inputPoints", null);
 		req.setAttribute("hasError", false);
 		req.setAttribute("missingSelection", missingSelection);
