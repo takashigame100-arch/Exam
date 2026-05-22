@@ -84,7 +84,7 @@
 
 					<%-- 変更ボタン --%>
 					<button
-						class="btn btn-secondary"
+						class="btn btn-primary"
 						id="create-button"
 						name="end">
 
